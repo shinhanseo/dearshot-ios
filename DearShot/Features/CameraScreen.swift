@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CameraScreen: View {
     private enum Sheet: String, Identifiable {
-        case catalog, example, photos, settings, guideOptions
+        case catalog, example, photos, settings, guideOptions, login
         var id: Self { self }
     }
 
@@ -398,11 +398,15 @@ struct CameraScreen: View {
             }
         case .photos:
             PhotoGallery(photos: model.photos, store: model.photoStore)
+        case .login:
+            WelcomeScreen(account: account, onClose: { sheet = nil })
+                .onChange(of: account.session != nil) { _, signedIn in
+                    if signedIn { sheet = .settings }
+                }
         case .settings:
-            NavigationStack {
-                List {
-                    AccountSection(model: account)
-                    Toggle("AI composition analysis", isOn: Binding(
+            MyPageScreen(
+                account: account,
+                aiEnabled: Binding(
                         get: { aiChoice == "enabled" },
                         set: { enabled in
                             if enabled {
@@ -417,16 +421,13 @@ struct CameraScreen: View {
                                 Task { _ = try? await account.authorizeAnalysis(false, locale: apiLocale) }
                             }
                         }
-                    ))
-                    Button("Photos from this session") { sheet = .photos }
-                    if model.activeGuide != nil {
-                        Button("Clear guide") { clearGuide() }
-                    }
-                    Link("Privacy policy", destination: privacyURL)
-                }
-                .navigationTitle("My page")
-                .toolbar { Button("Close") { sheet = nil } }
-            }
+                    ),
+                privacyURL: privacyURL,
+                guideURL: URL(string: "https://shinhanseo.github.io/dearshot/?lang=\(apiLocale == "ko-KR" ? "ko" : "en")")!,
+                onClose: { sheet = nil },
+                onLogin: { sheet = .login },
+                onPhotos: { sheet = .photos }
+            )
         }
     }
 

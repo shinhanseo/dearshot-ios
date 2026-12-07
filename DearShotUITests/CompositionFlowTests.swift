@@ -76,6 +76,13 @@ final class CompositionFlowTests: XCTestCase {
         XCTAssertTrue(guest.waitForExistence(timeout: 5))
         guest.tap()
         XCTAssertTrue(app.buttons["composition-picker"].waitForExistence(timeout: 5))
+        app.buttons["My page"].tap()
+        XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["AI analysis"].exists)
+        XCTAssertTrue(app.buttons["Photos from this session"].exists)
+        XCTAssertFalse(app.buttons["Delete account"].exists)
+        app.buttons["Photos from this session"].tap()
+        XCTAssertTrue(app.staticTexts["No photos yet"].waitForExistence(timeout: 5))
     }
 
     @MainActor
