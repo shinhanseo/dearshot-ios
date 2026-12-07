@@ -43,6 +43,17 @@ struct AccountAPI {
         let device: Device
     }
 
+    private struct GuestRequest: Encodable {
+        let installationId: UUID
+        let appVersion: String
+        let locale: String
+    }
+
+    private struct ConsentRequest: Encodable {
+        let enabled: Bool
+        let noticeVersion = "camera-ai-v2"
+    }
+
     private struct RefreshRequest: Encodable { let refreshToken: String }
     private let baseURL: URL
 
@@ -58,6 +69,20 @@ struct AccountAPI {
 
     func kakao(_ input: KakaoRequest) async throws -> MemberSession {
         try await signIn("auth/kakao", input)
+    }
+
+    func guest(device: Device, locale: String) async throws -> MemberSession {
+        try await signIn("auth/guest", GuestRequest(
+            installationId: device.installationId, appVersion: device.appVersion, locale: locale
+        ))
+    }
+
+    func consent(enabled: Bool, accessToken: String) async throws {
+        _ = try await send(
+            "me/ai-analysis-consent", method: "PUT",
+            body: JSONEncoder().encode(ConsentRequest(enabled: enabled)),
+            bearer: accessToken
+        )
     }
 
     func refresh(_ token: String) async throws -> MemberSession {

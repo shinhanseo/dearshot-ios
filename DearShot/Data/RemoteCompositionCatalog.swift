@@ -51,10 +51,10 @@ struct RemoteCompositionCatalog: CompositionCatalog {
         return compositions
     }
 
-    func detail(for composition: Composition) async throws -> CompositionDetail {
+    func detail(id: String, version: Int) async throws -> CompositionDetail {
         try await get(
-            path: ["templates", composition.id],
-            query: [URLQueryItem(name: "version", value: String(composition.version))]
+            path: ["templates", id],
+            query: [URLQueryItem(name: "version", value: String(version))]
         )
     }
 

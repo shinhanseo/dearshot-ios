@@ -12,14 +12,16 @@ DearShot은 장소별 구도를 카메라 위에 가이드로 띄워주는 촬�
 ## 구현 범위
 
 - 장소 선택 → 예시 사진 및 촬영 설명 → 구도 적용
-- 카메라 프리뷰, 전후면 전환, 플래시, JPEG 촬영
+- 카메라 프리뷰, 전후면 전환, 플래시, 탭 초점과 노출, 줌 프리셋과 핀치, JPEG 촬영
+- 큰 예시 사진이 상단 썸네일로 접히는 전환
+- AI 동의 후 안정된 프레임 한 장을 분석해 자동 추천, 최대 세 후보 탐색, 첫 컷 피드백
 - SVG·래스터 가이드의 표시, 숨기기, 드래그·핀치, 초기화
 - 이번 실행에서 촬영한 사진 목록, 좌우 스와이프, iOS 사진 앱 내보내기
 - 한국어·영어 UI와 언어별 개인정보처리방침 링크
 
 첫 실행에서 로그인 화면을 보여주고, 로그인 없이 카메라로 들어갈 수 있습니다. 계정 설정은 Apple 로그인과 앱 언어에 따른 카카오·Google 로그인, 로그아웃, 회원 탈퇴를 지원합니다. 로그인 버튼을 사용하려면 아래 설정이 필요합니다.
 
-자동 장면 인식·추천, 첫 컷 AI 피드백, 로그인·인증, Amplitude는 후속 구현 범위입니다.
+자동 추천의 온디바이스 분석은 Apple Vision의 이미지 분류와 사람·동물 검출을 사용합니다. 스캔은 장소 후보 확률과 피사체를 표시합니다. 서버가 추천을 주지 못했을 때 신뢰도 높은 장소에 한해 해당 장소의 카탈로그 구도를 제공합니다. Android의 Places365·YOLOX 모델과 분석 결과는 다를 수 있습니다. Amplitude는 후속 구현 범위입니다.
 
 ## iOS 로그인 설정
 
@@ -57,8 +59,8 @@ DEARSHOT_KAKAO_CALLBACK_SCHEME = kakaoYOUR_KAKAO_NATIVE_APP_KEY
 
 ```sh
 xcodebuild -project DearShot.xcodeproj -scheme DearShot \
-  -destination 'platform=iOS Simulator,name=<설치된 iPhone 시뮬레이터>' \
-  -parallel-testing-enabled NO test
+  -destination 'platform=iOS Simulator,name=<설치된 iPhone 시뮬레이터>,arch=arm64' \
+  -parallel-testing-enabled NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES test
 ```
 
 UI 테스트는 운영 공개 카탈로그에서 구도를 골라 적용하고, 예시 사진과 가이드 조정 화면을 엽니다. 네트워크 연결이 필요합니다. 카메라 하드웨어와 사진 앱 내보내기는 iPhone에서 확인합니다.

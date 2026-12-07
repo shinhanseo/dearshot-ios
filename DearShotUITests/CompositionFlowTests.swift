@@ -10,6 +10,9 @@ final class CompositionFlowTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
+        let guest = app.buttons["continue-as-guest"]
+        if guest.waitForExistence(timeout: 3) { guest.tap() }
+
         let catalog = app.buttons["composition-picker"]
         XCTAssertTrue(catalog.waitForExistence(timeout: 10))
         catalog.tap()
@@ -25,7 +28,8 @@ final class CompositionFlowTests: XCTestCase {
         apply.tap()
 
         let example = app.buttons["composition-example"]
-        XCTAssertTrue(example.waitForExistence(timeout: 15))
+        let readyToOpen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND hittable == true"), object: example)
+        XCTAssertEqual(XCTWaiter.wait(for: [readyToOpen], timeout: 15), .completed)
         example.tap()
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
         app.buttons["Close"].tap()
@@ -38,4 +42,19 @@ final class CompositionFlowTests: XCTestCase {
         XCTAssertTrue(adjust.exists)
         #endif
     }
+    @MainActor
+    func testGuestCanContinueFromWelcome() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--reset-welcome",
+        ]
+        app.launch()
+
+        let guest = app.buttons["continue-as-guest"]
+        XCTAssertTrue(guest.waitForExistence(timeout: 5))
+        guest.tap()
+        XCTAssertTrue(app.buttons["composition-picker"].waitForExistence(timeout: 5))
+    }
+
 }

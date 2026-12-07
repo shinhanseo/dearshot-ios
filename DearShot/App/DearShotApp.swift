@@ -40,7 +40,7 @@ struct DearShotApp: App {
         WindowGroup {
             Group {
                 if welcomeCompleted || account.session != nil {
-                    CameraScreen(model: camera, catalog: catalog, account: account)
+                    CameraScreen(model: camera, catalog: catalog, account: account, api: RecommendationAPI(baseURL: Self.baseURL))
                 } else {
                     WelcomeScreen(account: account, onContinue: completeWelcome)
                 }

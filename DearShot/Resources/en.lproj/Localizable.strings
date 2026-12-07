@@ -1,1 +1,23 @@
 // English uses the SwiftUI keys as fallback strings.
+"scene.waterfront" = "Waterfront";
+"scene.cafe" = "Café";
+"scene.green-space" = "Green space";
+"scene.urban-street" = "Urban street";
+"scene.library" = "Bookstore & library";
+"scene.museum" = "Museum & gallery";
+"scene.greenhouse" = "Greenhouse";
+"scene.unknown" = "Checking the location";
+"scan.object.table" = "Table";
+"scan.object.chair" = "Chair";
+"scan.object.bench" = "Bench";
+"scan.object.car" = "Car";
+"scan.object.bicycle" = "Bicycle";
+"scan.object.boat" = "Boat";
+"scan.object.cup" = "Cup";
+"scan.object.book" = "Book";
+"scan.object.umbrella" = "Umbrella";
+"scan.object.drinking_glass" = "Drinking glass";
+"scan.object.surfboard" = "Surfboard";
+"scene.flower-greenhouse" = "Flower field & greenhouse";
+"scene.hanok-alley" = "Hanok & traditional alley";
+"scene.stairs-architecture" = "Stairs & architecture";

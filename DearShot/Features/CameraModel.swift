@@ -12,6 +12,7 @@ final class CameraModel {
     private(set) var availability = Availability.starting
     private(set) var photos: [CapturedPhoto] = []
     private(set) var activeGuide: CompositionDetail?
+    private(set) var zoom: CameraService.Zoom?
     private(set) var isCapturing = false
     private(set) var captureFailed = false
     private(set) var position: AVCaptureDevice.Position = .back
@@ -33,7 +34,10 @@ final class CameraModel {
         do {
             try await camera.start(position: target)
             guard generation == cameraGeneration else { return }
+            let zoom = await camera.zoom()
+            guard generation == cameraGeneration else { return }
             position = target
+            self.zoom = zoom
             availability = .ready
         } catch CameraService.Failure.permissionDenied {
             if generation == cameraGeneration { availability = .denied }
@@ -48,8 +52,20 @@ final class CameraModel {
         camera.stop()
     }
 
-    func capture() async {
+    func setZoom(_ ratio: Double) async {
         guard availability == .ready, !isCapturing else { return }
+        let generation = cameraGeneration
+        let result = await camera.zoom(to: ratio)
+        if generation == cameraGeneration { zoom = result }
+    }
+
+    func focus(at devicePoint: CGPoint) {
+        guard availability == .ready, !isCapturing else { return }
+        camera.focus(at: devicePoint)
+    }
+
+    func capture() async -> CapturedPhoto? {
+        guard availability == .ready, !isCapturing else { return nil }
         isCapturing = true
         captureFailed = false
         defer { isCapturing = false }
@@ -57,8 +73,10 @@ final class CameraModel {
             let bytes = try await camera.takePhoto(flash: flashEnabled)
             let photo = try await photoStore.save(bytes)
             photos.insert(photo, at: 0)
+            return photo
         } catch {
             captureFailed = true
+            return nil
         }
     }
 

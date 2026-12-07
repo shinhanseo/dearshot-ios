@@ -45,5 +45,12 @@ struct CompositionDetail: Decodable, Sendable {
 protocol CompositionCatalog: Sendable {
     func scenes() async throws -> [SceneCategory]
     func compositions(scene: String) async throws -> [Composition]
-    func detail(for composition: Composition) async throws -> CompositionDetail
+    func detail(id: String, version: Int) async throws -> CompositionDetail
+}
+
+
+extension CompositionCatalog {
+    func detail(for composition: Composition) async throws -> CompositionDetail {
+        try await detail(id: composition.id, version: composition.version)
+    }
 }

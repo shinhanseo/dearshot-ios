@@ -7,6 +7,10 @@ import Observation
 final class AccountModel {
     private let api: AccountAPI
     private let keychain = AccountKeychain()
+    private let guestKeychain = AccountKeychain(account: "guest")
+    private var guest: MemberSession?
+    private var analysisAuthentication: Task<String?, Error>?
+    private var analysisAuthorizationRevision = 0
     private let device: AccountAPI.Device
     private(set) var session: MemberSession?
     private(set) var isWorking = false
@@ -23,6 +27,7 @@ final class AccountModel {
         defaults.set(id.uuidString, forKey: key)
         device = AccountAPI.Device(installationId: id)
         session = keychain.load()
+        guest = guestKeychain.load()
     }
 
     func completeApple(_ result: Result<ASAuthorization, Error>, nonce: String) async {
@@ -57,6 +62,54 @@ final class AccountModel {
 
     func deleteAccount() async {
         await endSession(api.deleteAccount)
+    }
+
+    func authorizeAnalysis(_ enabled: Bool, locale: String) async throws -> String? {
+        let previous = analysisAuthentication
+        analysisAuthorizationRevision += 1
+        let revision = analysisAuthorizationRevision
+        let task = Task { @MainActor in
+            _ = try? await previous?.value
+            guard let token = try await self.analysisToken(locale: locale, createGuest: enabled) else {
+                return nil as String?
+            }
+            try await self.api.consent(enabled: enabled, accessToken: token)
+            return token
+        }
+        analysisAuthentication = task
+        defer { if revision == analysisAuthorizationRevision { analysisAuthentication = nil } }
+        return try await task.value
+    }
+
+    private func analysisToken(locale: String, createGuest: Bool) async throws -> String? {
+        let member = session
+        let existing = member ?? guest
+        let store = member == nil ? guestKeychain : keychain
+        if let existing, let value = existing.accessTokenExpiresAt {
+            let format = ISO8601DateFormatter()
+            format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let expiry = format.date(from: value), expiry.timeIntervalSinceNow > 90 {
+                return existing.accessToken
+            }
+        }
+        let updated: MemberSession
+        if let existing {
+            do {
+                var refreshed = try await api.refresh(existing.refreshToken)
+                refreshed.keepProfile(from: existing)
+                updated = refreshed
+            } catch let error as AccountAPI.Failure where error.status == 401 && member == nil {
+                if !createGuest { return nil }
+                updated = try await api.guest(device: device, locale: locale)
+            }
+        } else {
+            guard createGuest else { return nil }
+            updated = try await api.guest(device: device, locale: locale)
+        }
+        try store.save(updated)
+        if member == nil { guest = updated }
+        else { session = updated }
+        return updated.accessToken
     }
 
     func clearFailure() { failed = false }
