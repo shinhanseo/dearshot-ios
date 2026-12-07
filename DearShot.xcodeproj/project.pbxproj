@@ -4,14 +4,14 @@
  classes = {};
  objectVersion = 77;
  objects = {
-  A10000000000000000000001 = {isa = PBXProject; buildConfigurationList = A10000000000000000000010; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; knownRegions = (en, ko, Base); mainGroup = A10000000000000000000002; productRefGroup = A10000000000000000000004; packageReferences = (A10000000000000000000040, A10000000000000000000041); targets = (A10000000000000000000006, A10000000000000000000020); };
+  A10000000000000000000001 = {isa = PBXProject; buildConfigurationList = A10000000000000000000010; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; knownRegions = (en, ko, Base); mainGroup = A10000000000000000000002; productRefGroup = A10000000000000000000004; packageReferences = (A10000000000000000000040, A10000000000000000000041, A10000000000000000000048); targets = (A10000000000000000000006, A10000000000000000000020); };
   A10000000000000000000002 = {isa = PBXGroup; children = (A10000000000000000000003, A10000000000000000000021, A10000000000000000000046, A10000000000000000000004); sourceTree = "<group>"; };
   A10000000000000000000003 = {isa = PBXFileSystemSynchronizedRootGroup; path = DearShot; sourceTree = "<group>"; };
   A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000005, A10000000000000000000022); name = Products; sourceTree = "<group>"; };
   A10000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DearShot.app; sourceTree = BUILT_PRODUCTS_DIR; };
-  A10000000000000000000006 = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000011; buildPhases = (A10000000000000000000007, A10000000000000000000008, A10000000000000000000009); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A10000000000000000000003); name = DearShot; packageProductDependencies = (A10000000000000000000042, A10000000000000000000043); productName = DearShot; productReference = A10000000000000000000005; productType = "com.apple.product-type.application"; };
+  A10000000000000000000006 = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000011; buildPhases = (A10000000000000000000007, A10000000000000000000008, A10000000000000000000009); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A10000000000000000000003); name = DearShot; packageProductDependencies = (A10000000000000000000042, A10000000000000000000043, A10000000000000000000049); productName = DearShot; productReference = A10000000000000000000005; productType = "com.apple.product-type.application"; };
   A10000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-  A10000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000044, A10000000000000000000045); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000044, A10000000000000000000045, A10000000000000000000050); runOnlyForDeploymentPostprocessing = 0; };
   A10000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A10000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000012, A10000000000000000000013); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
   A10000000000000000000011 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000014, A10000000000000000000015); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
@@ -39,6 +39,10 @@
   A10000000000000000000045 = {isa = PBXBuildFile; productRef = A10000000000000000000043; };
   A10000000000000000000046 = {isa = PBXGroup; path = Config; children = (A10000000000000000000047); sourceTree = "<group>"; };
   A10000000000000000000047 = {isa = PBXFileReference; path = App.xcconfig; lastKnownFileType = text.xcconfig; sourceTree = "<group>"; };
+
+  A10000000000000000000048 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/amplitude/Amplitude-Swift.git"; requirement = {kind = exactVersion; version = 1.20.2; }; };
+  A10000000000000000000049 = {isa = XCSwiftPackageProductDependency; package = A10000000000000000000048; productName = AmplitudeSwift; };
+  A10000000000000000000050 = {isa = PBXBuildFile; productRef = A10000000000000000000049; };
 
  };
  rootObject = A10000000000000000000001;

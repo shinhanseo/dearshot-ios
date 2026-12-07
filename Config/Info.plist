@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
+    <key>DearShotAmplitudeAPIKey</key><string>$(DEARSHOT_AMPLITUDE_API_KEY)</string>
     <key>DearShotAppleSignIn</key><string>$(DEARSHOT_APPLE_SIGN_IN)</string>
     <key>DearShotGoogleClientID</key><string>$(DEARSHOT_GOOGLE_CLIENT_ID)</string>
     <key>DearShotGoogleServerClientID</key><string>$(DEARSHOT_GOOGLE_SERVER_CLIENT_ID)</string>

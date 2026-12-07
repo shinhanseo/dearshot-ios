@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct DearShotApp: App {
     private static let baseURL = URL(string: "https://api.dearshot.kr/api/v1/")!
+    private let analytics = AnalyticsTracker()
     private let catalog = RemoteCompositionCatalog(
         baseURL: Self.baseURL,
         locale: Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko-KR" : "en-US"
@@ -50,7 +51,7 @@ struct DearShotApp: App {
         WindowGroup {
             Group {
                 if account.session != nil || (welcomeCompleted && onboardingCompleted) {
-                    CameraScreen(model: camera, catalog: catalog, account: account, api: RecommendationAPI(baseURL: Self.baseURL))
+                    CameraScreen(model: camera, catalog: catalog, account: account, api: RecommendationAPI(baseURL: Self.baseURL), analytics: analytics)
                 } else if !onboardingCompleted {
                     OnboardingScreen(onContinue: completeOnboarding)
                 } else {

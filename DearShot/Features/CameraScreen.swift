@@ -29,11 +29,14 @@ struct CameraScreen: View {
     @Bindable var model: CameraModel
     let catalog: any CompositionCatalog
     let account: AccountModel
+    let analytics: AnalyticsTracker
+    @State private var guideIsManual = false
 
-    init(model: CameraModel, catalog: any CompositionCatalog, account: AccountModel, api: RecommendationAPI) {
+    init(model: CameraModel, catalog: any CompositionCatalog, account: AccountModel, api: RecommendationAPI, analytics: AnalyticsTracker) {
         self.model = model
         self.catalog = catalog
         self.account = account
+        self.analytics = analytics
         _recommendation = State(initialValue: RecommendationModel(api: api, catalog: catalog))
     }
 
@@ -85,7 +88,7 @@ struct CameraScreen: View {
                                           progress: recommendation.progress,
                                           hints: recommendation.hints,
                                           matchedPlace: recommendation.matchedPlace,
-                                          onManualSelection: { sheet = .catalog },
+                                          onManualSelection: { openCatalog(from: scanPickerEntryPoint) },
                                           onRetry: restartAnalysis)
                     } else {
                         VStack {
@@ -188,6 +191,7 @@ struct CameraScreen: View {
                     if intro == nil {
                         Button {
                             sheet = .example
+                            analytics.track(.exampleOpened(templateID: detail.id, manual: guideIsManual))
                         } label: {
                             RemotePhoto(url: detail.thumbnailUrl, mode: .fill)
                                 .frame(width: 32, height: 40)
@@ -207,7 +211,8 @@ struct CameraScreen: View {
                 .frame(width: showThumbnail ? 32 : 0)
             }
             Button {
-                sheet = model.activeGuide == nil ? .catalog : .guideOptions
+                if model.activeGuide == nil { openCatalog(from: "camera_top_bar") }
+                else { sheet = .guideOptions }
             } label: {
                 HStack(spacing: 6) {
                     if let detail = model.activeGuide { Text(detail.title).lineLimit(1) }
@@ -368,14 +373,15 @@ struct CameraScreen: View {
         case .catalog:
             CatalogSheet(catalog: catalog) { detail in
                 recommendation.reset()
-                apply(detail)
+                apply(detail, manual: true)
+                analytics.track(.templateApplied(templateID: detail.id, version: detail.version))
             }
         case .guideOptions:
             if let detail = model.activeGuide {
                 CurrentCompositionSheet(
                     detail: detail,
                     isGuideVisible: $model.guideVisible,
-                    onSelectAnother: { sheet = .catalog },
+                    onSelectAnother: { openCatalog(from: "guide_settings") },
                     onAnalyze: aiChoice == "enabled" ? {
                         model.clearGuide()
                         intro = nil
@@ -433,8 +439,11 @@ struct CameraScreen: View {
 
     private func capture() async {
         let guide = model.activeGuide
-        let eligible = aiChoice == "enabled" && model.guideVisible
-        guard let photo = await model.capture(), let guide, eligible, aiChoice == "enabled",
+        let guideWasVisible = model.guideVisible && ["SVG_OVERLAY", "RASTER_OVERLAY"].contains(guide?.guide.type ?? "")
+        let feedbackWasEnabled = aiChoice == "enabled"
+        guard let photo = await model.capture(), let guide, guideWasVisible else { return }
+        analytics.track(.guidedPhotoCaptured(templateID: guide.id, version: guide.version))
+        guard feedbackWasEnabled, aiChoice == "enabled",
               model.activeGuide?.id == guide.id, model.activeGuide?.version == guide.version else { return }
         recommendation.requestFeedback(photo: photo, detail: guide, account: account, locale: apiLocale)
     }
@@ -450,7 +459,21 @@ struct CameraScreen: View {
         }
     }
 
-    private func apply(_ detail: CompositionDetail, animate: Bool = true) {
+    private var scanPickerEntryPoint: String {
+        switch recommendation.phase {
+        case .unavailable, .analysisFailed, .connectionFailed: "recommendation_banner"
+        default: "scan_overlay"
+        }
+    }
+
+    private func openCatalog(from entryPoint: String) {
+        guard sheet != .catalog else { return }
+        sheet = .catalog
+        analytics.track(.pickerOpened(entryPoint: entryPoint))
+    }
+
+    private func apply(_ detail: CompositionDetail, animate: Bool = true, manual: Bool = false) {
+        guideIsManual = manual
         model.apply(detail)
         resetGuide()
         adjusting = false
@@ -476,10 +499,14 @@ struct CameraScreen: View {
     }
 
     private func recommendationArrow(_ direction: Int, symbol: String) -> some View {
-        let destination = recommendation.selectedIndex + direction
+        let original = recommendation.selectedIndex
+        let destination = original + direction
         return Button {
             Task {
-                if let detail = await recommendation.select(destination) { apply(detail, animate: false) }
+                if let detail = await recommendation.select(destination) {
+                    apply(detail, animate: false)
+                    analytics.track(.recommendationChanged(templateID: detail.id, fromIndex: original, toIndex: destination))
+                }
             }
         } label: {
             Image(systemName: symbol).font(.caption.bold()).frame(width: 30, height: 44)

@@ -21,7 +21,7 @@ DearShot은 장소별 구도를 카메라 위에 가이드로 띄워주는 촬�
 
 첫 실행에서 로그인 화면을 보여주고, 로그인 없이 카메라로 들어갈 수 있습니다. 계정 설정은 Apple 로그인과 앱 언어에 따른 카카오·Google 로그인, 로그아웃, 회원 탈퇴를 지원합니다. 로그인 버튼을 사용하려면 아래 설정이 필요합니다.
 
-자동 추천의 온디바이스 분석은 Apple Vision의 이미지 분류와 사람·동물 검출을 사용합니다. 스캔은 장소 후보 확률과 피사체를 표시합니다. 서버가 추천을 주지 못했을 때 신뢰도 높은 장소에 한해 해당 장소의 카탈로그 구도를 제공합니다. Android의 Places365·YOLOX 모델과 분석 결과는 다를 수 있습니다. Amplitude는 후속 구현 범위입니다.
+자동 추천의 온디바이스 분석은 Apple Vision의 이미지 분류와 사람·동물 검출을 사용합니다. 스캔은 장소 후보 확률과 피사체를 표시합니다. 서버가 추천을 주지 못했을 때 신뢰도 높은 장소에 한해 해당 장소의 카탈로그 구도를 제공합니다. Android의 Places365·YOLOX 모델과 분석 결과는 다를 수 있습니다.
 
 ## iOS 로그인 설정
 
@@ -42,6 +42,10 @@ DEARSHOT_KAKAO_CALLBACK_SCHEME = kakaoYOUR_KAKAO_NATIVE_APP_KEY
 - 카카오는 기존 카카오 앱에 iOS 번들 ID를 등록합니다.
 - 카카오·Google은 앱의 표시 언어에 따라 하나를 제공합니다. 운영 배포 전 한·영 각각 Apple 버튼과 해당 공급자의 실기기 로그인·탈퇴를 확인합니다.
 - Apple 개인 키 및 토큰 암호화 키는 서버 전용입니다.
+
+## Amplitude 설정
+
+`Config/Local.xcconfig`에 개발용 `DEARSHOT_AMPLITUDE_DEBUG_API_KEY`와 운영용 `DEARSHOT_AMPLITUDE_RELEASE_API_KEY`를 각각 지정합니다. 키를 설정한 빌드는 Android와 같은 구도 탐색·적용·촬영 이벤트 다섯 개를 보냅니다.
 
 ## 코드 구조
 
