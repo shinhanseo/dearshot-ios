@@ -10,6 +10,8 @@ final class CompositionFlowTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
+        let onboarding = app.buttons["onboarding-continue"]
+        if onboarding.waitForExistence(timeout: 2) { onboarding.tap() }
         let guest = app.buttons["continue-as-guest"]
         if guest.waitForExistence(timeout: 3) { guest.tap() }
 
@@ -67,6 +69,9 @@ final class CompositionFlowTests: XCTestCase {
         ]
         app.launch()
 
+        let onboarding = app.buttons["onboarding-continue"]
+        XCTAssertTrue(onboarding.waitForExistence(timeout: 5))
+        onboarding.tap()
         let guest = app.buttons["continue-as-guest"]
         XCTAssertTrue(guest.waitForExistence(timeout: 5))
         guest.tap()

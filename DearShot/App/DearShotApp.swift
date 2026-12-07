@@ -8,6 +8,7 @@ struct DearShotApp: App {
         locale: Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko-KR" : "en-US"
     )
     @State private var welcomeCompleted: Bool
+    @State private var onboardingCompleted: Bool
     @State private var account = AccountModel(
         api: AccountAPI(baseURL: Self.baseURL),
         providers: AccountProviders()
@@ -22,13 +23,22 @@ struct DearShotApp: App {
     )
 
     init() {
-        let completed = UserDefaults.standard.bool(forKey: "dearshot.welcome.completed")
+        let defaults = UserDefaults.standard
+        let completed = defaults.bool(forKey: "dearshot.welcome.completed")
+        let onboarded = defaults.bool(forKey: "dearshot.onboarding.v1")
         #if targetEnvironment(simulator)
         let reset = ProcessInfo.processInfo.arguments.contains("--reset-welcome")
-        _welcomeCompleted = State(initialValue: completed && !reset)
+        _welcomeCompleted = State(initialValue: completed && onboarded && !reset)
+        _onboardingCompleted = State(initialValue: onboarded && !reset)
         #else
-        _welcomeCompleted = State(initialValue: completed)
+        _welcomeCompleted = State(initialValue: completed && onboarded)
+        _onboardingCompleted = State(initialValue: onboarded)
         #endif
+    }
+
+    private func completeOnboarding() {
+        UserDefaults.standard.set(true, forKey: "dearshot.onboarding.v1")
+        onboardingCompleted = true
     }
 
     private func completeWelcome() {
@@ -39,8 +49,10 @@ struct DearShotApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if welcomeCompleted || account.session != nil {
+                if account.session != nil || (welcomeCompleted && onboardingCompleted) {
                     CameraScreen(model: camera, catalog: catalog, account: account, api: RecommendationAPI(baseURL: Self.baseURL))
+                } else if !onboardingCompleted {
+                    OnboardingScreen(onContinue: completeOnboarding)
                 } else {
                     WelcomeScreen(account: account, onContinue: completeWelcome)
                 }
