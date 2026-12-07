@@ -22,6 +22,14 @@ struct Composition: Decodable, Identifiable, Sendable {
 
 struct CompositionDetail: Decodable, Sendable {
     struct Guide: Decodable, Sendable {
+        struct SubjectBox: Decodable, Sendable {
+            let left: Double
+            let top: Double
+            let right: Double
+            let bottom: Double
+        }
+
+        let targetSubjectBox: SubjectBox?
         let type: String
         let assetUrl: URL
         let referenceWidth: Int

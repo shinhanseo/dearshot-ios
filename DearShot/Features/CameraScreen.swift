@@ -60,7 +60,18 @@ struct CameraScreen: View {
                     preview
                     if let detail = model.activeGuide, model.guideVisible {
                         guide(detail, availableSize: geometry.size)
-
+                        if !adjusting, intro == nil,
+                           let region = guideSubjectRegion(detail.guide, in: geometry.size) {
+                            Button(action: beginGuideAdjustment) {
+                                Color.clear
+                                    .frame(width: region.width, height: region.height)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Adjust guide")
+                            .accessibilityIdentifier("guide-subject")
+                            .position(x: region.midX, y: region.midY)
+                        }
                     }
                     if let focusPoint {
                         Image(systemName: "viewfinder")
@@ -89,6 +100,11 @@ struct CameraScreen: View {
                             zoomControl
                         }
                         .padding(12)
+                    }
+                    if adjusting {
+                        CameraGuideEditControls(onReset: resetGuide, onDone: { adjusting = false })
+                            .padding(12)
+                            .frame(maxHeight: .infinity, alignment: .top)
                     }
                     if let detail = model.activeGuide, !adjusting, intro == nil {
                         hint(for: detail)
@@ -136,6 +152,12 @@ struct CameraScreen: View {
                 guard !Task.isCancelled, model.activeGuide == nil else { return }
                 apply(detail)
             }
+        }
+        .onChange(of: sheet) { _, value in
+            if value != nil { adjusting = false }
+        }
+        .onChange(of: model.guideVisible) { _, visible in
+            if !visible { adjusting = false }
         }
         .onChange(of: model.availability) { _, available in
             if available == .ready && aiChoice == "undecided" { showAiNotice = true }
@@ -280,53 +302,60 @@ struct CameraScreen: View {
             .allowsHitTesting(adjusting)
     }
 
+    private func beginGuideAdjustment() {
+        focusTask?.cancel()
+        focusPoint = nil
+        adjusting = true
+    }
+
+    private func guideSubjectRegion(_ guide: CompositionDetail.Guide, in size: CGSize) -> CGRect? {
+        guard ["SVG_OVERLAY", "RASTER_OVERLAY"].contains(guide.type),
+              let box = guide.targetSubjectBox,
+              (0...1).contains(box.left), (0...1).contains(box.top),
+              (0...1).contains(box.right), (0...1).contains(box.bottom),
+              box.right > box.left, box.bottom > box.top else { return nil }
+        let width = min(size.width, size.height * guide.aspectRatio) * scale
+        let height = width / guide.aspectRatio
+        let originX = (size.width - width) / 2 + offset.width
+        let originY = (size.height - height) / 2 + offset.height
+        let region = CGRect(x: originX + width * box.left, y: originY + height * box.top,
+                            width: width * (box.right - box.left), height: height * (box.bottom - box.top))
+            .intersection(CGRect(origin: .zero, size: size))
+        return region.isEmpty ? nil : region
+    }
+
     private var controls: some View {
-        VStack(spacing: 8) {
-            if adjusting {
-                HStack {
-                    Button("Reset", action: resetGuide)
-                    Spacer()
-                    Button("Done") { adjusting = false }.fontWeight(.semibold)
-                }
-            } else if model.activeGuide != nil {
-                HStack {
-                    Button(model.guideVisible ? "Hide guide" : "Show guide") { model.guideVisible.toggle() }
-                    Spacer()
-                    Button("Adjust guide") { adjusting = true }.disabled(!model.guideVisible)
-                }
-            }
-            HStack {
-                icon("photo.on.rectangle", label: "Photos") { sheet = .photos }
-                    .overlay(alignment: .topTrailing) {
-                        if !model.photos.isEmpty {
-                            Text(model.photos.count, format: .number)
-                                .font(.caption2.bold())
-                                .padding(4)
-                                .background(Brand.accent, in: Circle())
-                                .foregroundStyle(.white)
-                                .allowsHitTesting(false)
-                        }
+        HStack {
+            icon("photo.on.rectangle", label: "Photos") { sheet = .photos }
+                .overlay(alignment: .topTrailing) {
+                    if !model.photos.isEmpty {
+                        Text(model.photos.count, format: .number)
+                            .font(.caption2.bold())
+                            .padding(4)
+                            .background(Brand.accent, in: Circle())
+                            .foregroundStyle(.white)
+                            .allowsHitTesting(false)
                     }
-                Spacer()
-                Button {
-                    Task { await capture() }
-                } label: {
-                    ZStack {
-                        Circle().strokeBorder(Brand.accent, lineWidth: 2).frame(width: 66, height: 66)
-                        Circle().fill(Brand.accent).frame(width: 55, height: 55)
-                        if model.isCapturing { ProgressView().tint(.white) }
-                    }
-                    .opacity(model.availability == .ready ? 1 : 0.45)
                 }
-                .buttonStyle(.plain)
-                .disabled(model.availability != .ready || model.isCapturing || adjusting)
-                .accessibilityLabel("Take photo")
-                Spacer()
-                icon("arrow.triangle.2.circlepath.camera", label: "Switch camera") {
-                    Task { await model.start(position: model.position == .back ? .front : .back) }
+            Spacer()
+            Button {
+                Task { await capture() }
+            } label: {
+                ZStack {
+                    Circle().strokeBorder(Brand.accent, lineWidth: 2).frame(width: 66, height: 66)
+                    Circle().fill(Brand.accent).frame(width: 55, height: 55)
+                    if model.isCapturing { ProgressView().tint(.white) }
                 }
-                .disabled(model.availability != .ready || model.isCapturing)
+                .opacity(model.availability == .ready ? 1 : 0.45)
             }
+            .buttonStyle(.plain)
+            .disabled(model.availability != .ready || model.isCapturing || adjusting)
+            .accessibilityLabel("Take photo")
+            Spacer()
+            icon("arrow.triangle.2.circlepath.camera", label: "Switch camera") {
+                Task { await model.start(position: model.position == .back ? .front : .back) }
+            }
+            .disabled(model.availability != .ready || model.isCapturing || adjusting)
         }
         .font(.footnote)
         .padding(.horizontal, 26)
