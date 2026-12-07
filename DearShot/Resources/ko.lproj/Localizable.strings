@@ -34,3 +34,14 @@
 "Save to Photos" = "사진 앱에 저장";
 "Saved to Photos" = "사진 앱에 저장했어요";
 "Could not save to Photos" = "사진 앱에 저장하지 못했어요";
+"Account" = "계정";
+"Sign out" = "로그아웃";
+"Delete account" = "회원 탈퇴";
+"Sign in with Kakao" = "카카오로 로그인";
+"Sign in with Google" = "Google로 로그인";
+"You can use the camera without signing in." = "로그인 없이 카메라를 사용할 수 있어요.";
+"Delete your DearShot account?" = "DearShot에서 탈퇴할까요?";
+"Your account data will be deleted and you will be signed out." = "계정 데이터가 삭제되고 로그아웃돼요.";
+"Could not complete the account request" = "계정 요청을 완료하지 못했어요";
+"Find a composition and take the shot." = "마음에 드는 구도를 골라 사진을 찍어보세요.";
+"Continue without signing in" = "로그인 없이 시작하기";

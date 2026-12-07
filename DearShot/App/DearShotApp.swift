@@ -2,9 +2,15 @@ import SwiftUI
 
 @main
 struct DearShotApp: App {
+    private static let baseURL = URL(string: "https://api.dearshot.kr/api/v1/")!
     private let catalog = RemoteCompositionCatalog(
-        baseURL: URL(string: "https://api.dearshot.kr/api/v1/")!,
+        baseURL: Self.baseURL,
         locale: Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko-KR" : "en-US"
+    )
+    @State private var welcomeCompleted: Bool
+    @State private var account = AccountModel(
+        api: AccountAPI(baseURL: Self.baseURL),
+        providers: AccountProviders()
     )
     @State private var camera = CameraModel(
         camera: CameraService(),
@@ -15,10 +21,37 @@ struct DearShotApp: App {
         )
     )
 
+    init() {
+        let completed = UserDefaults.standard.bool(forKey: "dearshot.welcome.completed")
+        #if targetEnvironment(simulator)
+        let reset = ProcessInfo.processInfo.arguments.contains("--reset-welcome")
+        _welcomeCompleted = State(initialValue: completed && !reset)
+        #else
+        _welcomeCompleted = State(initialValue: completed)
+        #endif
+    }
+
+    private func completeWelcome() {
+        UserDefaults.standard.set(true, forKey: "dearshot.welcome.completed")
+        welcomeCompleted = true
+    }
+
     var body: some Scene {
         WindowGroup {
-            CameraScreen(model: camera, catalog: catalog)
-                .tint(Brand.accent)
+            Group {
+                if welcomeCompleted || account.session != nil {
+                    CameraScreen(model: camera, catalog: catalog, account: account)
+                } else {
+                    WelcomeScreen(account: account, onContinue: completeWelcome)
+                }
+            }
+            .onChange(of: account.session != nil) { _, signedIn in
+                if signedIn { completeWelcome() }
+            }
+            .onAppear { account.providers.configureKakao() }
+            .onOpenURL { account.providers.open($0) }
+            .tint(Brand.accent)
+            .preferredColorScheme(.light)
         }
     }
 }

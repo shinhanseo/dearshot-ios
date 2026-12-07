@@ -16,6 +16,7 @@ struct CameraScreen: View {
 
     @Bindable var model: CameraModel
     let catalog: any CompositionCatalog
+    let account: AccountModel
 
     var body: some View {
         VStack(spacing: 0) {
@@ -221,6 +222,7 @@ struct CameraScreen: View {
         case .settings:
             NavigationStack {
                 List {
+                    AccountSection(model: account)
                     Button("Photos from this session") { sheet = .photos }
                     if model.activeGuide != nil {
                         Button("Clear guide") {

@@ -17,7 +17,29 @@ DearShot은 장소별 구도를 카메라 위에 가이드로 띄워주는 촬�
 - 이번 실행에서 촬영한 사진 목록, 좌우 스와이프, iOS 사진 앱 내보내기
 - 한국어·영어 UI와 언어별 개인정보처리방침 링크
 
+첫 실행에서 로그인 화면을 보여주고, 로그인 없이 카메라로 들어갈 수 있습니다. 계정 설정은 Apple 로그인과 앱 언어에 따른 카카오·Google 로그인, 로그아웃, 회원 탈퇴를 지원합니다. 로그인 버튼을 사용하려면 아래 설정이 필요합니다.
+
 자동 장면 인식·추천, 첫 컷 AI 피드백, 로그인·인증, Amplitude는 후속 구현 범위입니다.
+
+## iOS 로그인 설정
+
+`Config/Local.xcconfig`를 만들어 필요한 공급자 설정을 지정합니다.
+
+```xcconfig
+DEARSHOT_APPLE_SIGN_IN = YES
+CODE_SIGN_ENTITLEMENTS = Config/AppleSignIn.entitlements
+DEARSHOT_GOOGLE_CLIENT_ID = YOUR_IOS_CLIENT_ID
+DEARSHOT_GOOGLE_SERVER_CLIENT_ID = YOUR_BACKEND_WEB_CLIENT_ID
+DEARSHOT_GOOGLE_CALLBACK_SCHEME = YOUR_REVERSED_IOS_CLIENT_ID
+DEARSHOT_KAKAO_APP_KEY = YOUR_KAKAO_NATIVE_APP_KEY
+DEARSHOT_KAKAO_CALLBACK_SCHEME = kakaoYOUR_KAKAO_NATIVE_APP_KEY
+```
+
+- Apple Developer에서 `com.hanseo.dearshot.ios`의 Sign in with Apple 기능이 활성화된 프로필을 사용합니다. 서버에는 Apple 코드 교환 및 철회용 설정과 DB 마이그레이션이 필요합니다.
+- Google은 같은 번들 ID로 등록된 iOS OAuth 클라이언트와 서버가 검증하는 기존 Web OAuth 클라이언트가 필요합니다.
+- 카카오는 기존 카카오 앱에 iOS 번들 ID를 등록합니다.
+- 카카오·Google은 앱의 표시 언어에 따라 하나를 제공합니다. 운영 배포 전 한·영 각각 Apple 버튼과 해당 공급자의 실기기 로그인·탈퇴를 확인합니다.
+- Apple 개인 키 및 토큰 암호화 키는 서버 전용입니다.
 
 ## 코드 구조
 

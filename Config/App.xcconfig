@@ -1,0 +1,8 @@
+// Provider identifiers are public OAuth client configuration.
+DEARSHOT_APPLE_SIGN_IN = NO
+DEARSHOT_GOOGLE_CLIENT_ID =
+DEARSHOT_GOOGLE_SERVER_CLIENT_ID =
+DEARSHOT_GOOGLE_CALLBACK_SCHEME = dearshot-google-unconfigured
+DEARSHOT_KAKAO_APP_KEY =
+DEARSHOT_KAKAO_CALLBACK_SCHEME = dearshot-kakao-unconfigured
+#include? "Local.xcconfig"

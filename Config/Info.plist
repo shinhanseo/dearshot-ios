@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>DearShotAppleSignIn</key><string>$(DEARSHOT_APPLE_SIGN_IN)</string>
+    <key>DearShotGoogleClientID</key><string>$(DEARSHOT_GOOGLE_CLIENT_ID)</string>
+    <key>DearShotGoogleServerClientID</key><string>$(DEARSHOT_GOOGLE_SERVER_CLIENT_ID)</string>
+    <key>DearShotKakaoAppKey</key><string>$(DEARSHOT_KAKAO_APP_KEY)</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict><key>CFBundleURLSchemes</key><array><string>$(DEARSHOT_GOOGLE_CALLBACK_SCHEME)</string></array></dict>
+        <dict><key>CFBundleURLSchemes</key><array><string>$(DEARSHOT_KAKAO_CALLBACK_SCHEME)</string></array></dict>
+    </array>
+    <key>LSApplicationQueriesSchemes</key><array><string>kakaokompassauth</string><string>kakaolink</string></array>
+</dict></plist>
