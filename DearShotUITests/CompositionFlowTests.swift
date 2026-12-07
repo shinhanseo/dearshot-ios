@@ -21,10 +21,17 @@ final class CompositionFlowTests: XCTestCase {
             NSPredicate(format: "identifier BEGINSWITH %@", "composition-card-")
         ).firstMatch
         XCTAssertTrue(firstCard.waitForExistence(timeout: 15))
+        let locations = app.buttons["composition-locations"]
+        locations.tap()
+        let waterfront = app.buttons["composition-location-waterfront"]
+        XCTAssertTrue(waterfront.waitForExistence(timeout: 5))
+        waterfront.tap()
+        attachScreen("01-Catalog")
         firstCard.tap()
 
         let apply = app.buttons["apply-composition"]
         XCTAssertTrue(apply.waitForExistence(timeout: 10))
+        attachScreen("02-Composition")
         apply.tap()
 
         let example = app.buttons["composition-example"]
@@ -34,12 +41,21 @@ final class CompositionFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
         app.buttons["Close"].tap()
 
-        let adjust = app.buttons["Adjust guide"]
+        let adjust = app.buttons["guide-subject"]
         XCTAssertTrue(adjust.waitForExistence(timeout: 5))
         adjust.tap()
         XCTAssertTrue(app.buttons["Reset"].exists)
+        app.buttons["Reset"].tap()
         app.buttons["Done"].tap()
         XCTAssertTrue(adjust.exists)
+        XCTAssertFalse(app.buttons["Reset"].exists)
+        XCTAssertFalse(app.buttons["Hide guide"].exists)
+        catalog.tap()
+        let another = app.buttons["Choose another composition"]
+        XCTAssertTrue(another.waitForExistence(timeout: 5))
+        attachScreen("03-Current")
+        another.tap()
+        XCTAssertTrue(locations.waitForExistence(timeout: 5))
         #endif
     }
     @MainActor
@@ -57,4 +73,11 @@ final class CompositionFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["composition-picker"].waitForExistence(timeout: 5))
     }
 
+    @MainActor
+    private func attachScreen(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
 }

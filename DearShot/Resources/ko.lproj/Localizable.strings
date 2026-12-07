@@ -109,6 +109,8 @@
 "scene.hanok-alley" = "한옥 · 골목";
 "scene.stairs-architecture" = "계단 · 건축";
 "Drag to move. Pinch to resize." = "끌어서 옮기고 두 손가락으로 크기를 조절하세요.";
+"Expanded" = "펼쳐짐";
+"Collapsed" = "접힘";
 
 "Find a composition and take the shot." = "마음에 드는 구도를 골라 사진을 찍어보세요.";
 "Continue without signing in" = "로그인 없이 시작하기";

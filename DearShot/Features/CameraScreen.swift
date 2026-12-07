@@ -371,24 +371,21 @@ struct CameraScreen: View {
                 apply(detail)
             }
         case .guideOptions:
-            NavigationStack {
-                List {
-                    Toggle("Show guide", isOn: $model.guideVisible)
-                    Button("Choose another composition") { sheet = .catalog }
-                    if aiChoice == "enabled" {
-                        Button("Analyze scene again") {
-                            model.clearGuide()
-                            intro = nil
-                            restartAnalysis()
-                            sheet = nil
-                        }
-                    }
-                    Button("Clear guide", action: clearGuide)
-                }
-                .navigationTitle("Current composition")
-                .toolbar { Button("Close") { sheet = nil } }
+            if let detail = model.activeGuide {
+                CurrentCompositionSheet(
+                    detail: detail,
+                    isGuideVisible: $model.guideVisible,
+                    onSelectAnother: { sheet = .catalog },
+                    onAnalyze: aiChoice == "enabled" ? {
+                        model.clearGuide()
+                        intro = nil
+                        restartAnalysis()
+                        sheet = nil
+                    } : nil,
+                    onClear: clearGuide,
+                    onClose: { sheet = nil }
+                )
             }
-            .presentationDetents([.medium, .large])
         case .example:
             if let detail = model.activeGuide {
                 NavigationStack {
