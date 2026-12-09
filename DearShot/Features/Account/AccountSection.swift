@@ -43,14 +43,27 @@ struct AccountSection: View {
             if model.isWorking { ProgressView() }
         }
         .disabled(model.isWorking)
-        .confirmationDialog("Delete your DearShot account?", isPresented: $confirmDeletion, titleVisibility: .visible) {
-            Button("Delete account", role: .destructive) { Task { await model.deleteAccount() } }
-        } message: {
-            Text("Your account data will be deleted and you will be signed out.")
+        .dearShotDialog(
+            isPresented: confirmDeletion,
+            icon: "person.crop.circle.badge.minus",
+            title: "Delete your DearShot account?",
+            message: "Your account data will be deleted and you will be signed out."
+        ) {
+            Button("Delete account", role: .destructive) {
+                confirmDeletion = false
+                Task { await model.deleteAccount() }
+            }
+            .buttonStyle(DecisionButtonStyle())
+            Button("Cancel", role: .cancel) { confirmDeletion = false }
+                .buttonStyle(DecisionButtonStyle(secondary: true))
         }
-        .alert("Could not complete the account request", isPresented: Binding(
-            get: { model.failed },
-            set: { if !$0 { model.clearFailure() } }
-        )) { Button("OK", role: .cancel) {} }
+        .dearShotDialog(
+            isPresented: model.failed && !confirmDeletion,
+            icon: "exclamationmark.circle",
+            title: "Could not complete the account request"
+        ) {
+            Button("OK", action: model.clearFailure)
+                .buttonStyle(DecisionButtonStyle())
+        }
     }
 }

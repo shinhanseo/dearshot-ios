@@ -165,17 +165,31 @@ struct CameraScreen: View {
         .onChange(of: model.availability) { _, available in
             if available == .ready && aiChoice == "undecided" { showAiNotice = true }
         }
-        .alert("Enable AI composition analysis?", isPresented: $showAiNotice) {
-            Button("Enable") { aiChoice = "enabled"; restartAnalysis() }
-            Button("Skip", role: .cancel) { aiChoice = "disabled" }
-        } message: {
-            Text("When the camera is steady, DearShot sends one frame and analysis results for composition suggestions. The frame and the first photo taken with the recommended guide may be sent to the server and its AI provider.")
+        .dearShotDialog(
+            isPresented: showAiNotice,
+            icon: "sparkles",
+            title: "Enable AI composition analysis?",
+            message: "When the camera is steady, DearShot sends one frame and analysis results for composition suggestions. The frame and the first photo taken with the recommended guide may be sent to the server and its AI provider."
+        ) {
+            Button("Enable") {
+                showAiNotice = false
+                aiChoice = "enabled"
+                restartAnalysis()
+            }
+            .buttonStyle(DecisionButtonStyle())
+            Button("Skip", role: .cancel) {
+                showAiNotice = false
+                aiChoice = "disabled"
+            }
+            .buttonStyle(DecisionButtonStyle(secondary: true))
         }
-        .alert("Could not save the photo", isPresented: Binding(
-            get: { model.captureFailed },
-            set: { if !$0 { model.clearCaptureError() } }
-        )) {
-            Button("OK", role: .cancel) {}
+        .dearShotDialog(
+            isPresented: model.captureFailed && !showAiNotice,
+            icon: "camera",
+            title: "Could not save the photo"
+        ) {
+            Button("OK", action: model.clearCaptureError)
+                .buttonStyle(DecisionButtonStyle())
         }
     }
 

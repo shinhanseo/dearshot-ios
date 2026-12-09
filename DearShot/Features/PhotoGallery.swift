@@ -46,7 +46,7 @@ private struct PhotoViewer: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selected: URL
     @State private var saving = false
-    @State private var result: LocalizedStringKey?
+    @State private var exportSucceeded: Bool?
     let photos: [CapturedPhoto]
     let store: PhotoStore
 
@@ -74,10 +74,14 @@ private struct PhotoViewer: View {
                     Button("Save to Photos", action: save).disabled(saving)
                 }
             }
-            .alert(result ?? "", isPresented: Binding(
-                get: { result != nil },
-                set: { if !$0 { result = nil } }
-            )) { Button("OK", role: .cancel) {} }
+        }
+        .dearShotDialog(
+            isPresented: exportSucceeded != nil,
+            icon: exportSucceeded == true ? "checkmark.circle" : "exclamationmark.circle",
+            title: exportSucceeded == true ? "Saved to Photos" : "Could not save to Photos"
+        ) {
+            Button("OK") { exportSucceeded = nil }
+                .buttonStyle(DecisionButtonStyle())
         }
     }
 
@@ -88,9 +92,9 @@ private struct PhotoViewer: View {
             defer { saving = false }
             do {
                 try await store.export(photo)
-                result = "Saved to Photos"
+                exportSucceeded = true
             } catch {
-                result = "Could not save to Photos"
+                exportSucceeded = false
             }
         }
     }
