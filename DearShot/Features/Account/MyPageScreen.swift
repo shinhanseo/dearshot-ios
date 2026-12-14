@@ -17,6 +17,7 @@ struct MyPageScreen: View {
     let onPhotos: () -> Void
 
     @State private var action: AccountAction?
+    @State private var accountDialogHeight: CGFloat = 250
 
     var body: some View {
         VStack(spacing: 0) {
@@ -89,7 +90,7 @@ struct MyPageScreen: View {
         .background(Brand.paper.ignoresSafeArea())
         .sheet(item: $action) { action in
             accountDialog(action)
-                .presentationDetents([.height(action == .delete ? 370 : 255), .large])
+                .presentationDetents([.height(accountDialogHeight)])
                 .presentationDragIndicator(.visible)
                 .interactiveDismissDisabled(account.isWorking)
         }
@@ -216,8 +217,15 @@ struct MyPageScreen: View {
                 if account.isWorking { ProgressView() }
             }
             .font(.subheadline)
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                ceil(geometry.size.height)
+            } action: { height in
+                if height > 0 { accountDialogHeight = height }
+            }
         }
         .foregroundStyle(Brand.ink)
         .background(Brand.paper.ignoresSafeArea())
