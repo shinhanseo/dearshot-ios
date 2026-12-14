@@ -85,7 +85,8 @@ final class RecommendationModel {
         phase = .stabilizing
         progress = 0
         let clock = ContinuousClock()
-        let showSteadyHintAt = clock.now + .seconds(7)
+        let startedAt = clock.now
+        let showSteadyHintAt = startedAt + .seconds(7)
         do {
             var snapshot: CameraService.Snapshot?
             while snapshot == nil && current == revision {
@@ -101,11 +102,16 @@ final class RecommendationModel {
                 return nil
             }
             #if DEBUG
-            print("[DearShot AI] stable snapshot encoded")
+            print("[DearShot AI] stable snapshot encoded after \(startedAt.duration(to: clock.now))")
             #endif
             phase = .analyzing
             progress = 0.5
+            let classificationStartedAt = clock.now
             let hints = await SceneHints.analyze(jpeg: snapshot.jpeg)
+            #if DEBUG
+            let place = hints?.confidentlyMatchedPlace?.key ?? "unknown"
+            print("[DearShot AI] Vision place=\(place) time=\(classificationStartedAt.duration(to: clock.now))")
+            #endif
             try Task.checkCancellation()
             guard current == revision else { return nil }
             self.hints = hints
@@ -119,10 +125,14 @@ final class RecommendationModel {
             #endif
             phase = .recommending
             progress = 0.85
+            let requestStartedAt = clock.now
             let outcome = try await api.recommend(snapshot: snapshot, hints: hints, revision: current,
                                                   locale: locale, token: token)
             try Task.checkCancellation()
             guard current == revision else { return nil }
+            #if DEBUG
+            print("[DearShot AI] server recommendation time=\(requestStartedAt.duration(to: clock.now))")
+            #endif
             let detail: CompositionDetail
             switch outcome {
             case .recommendations(let matches, let place):

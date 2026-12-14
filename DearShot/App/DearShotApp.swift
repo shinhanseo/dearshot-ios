@@ -3,10 +3,15 @@ import SwiftUI
 @main
 struct DearShotApp: App {
     private static let baseURL = URL(string: "https://api.dearshot.kr/api/v1/")!
+    private static let locale = Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko-KR" : "en-US"
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var startupPolicy: StartupPolicy?
+    @State private var checkedStartupPolicy = false
+    @State private var checkingStartupPolicy = false
     private let analytics = AnalyticsTracker()
     private let catalog = RemoteCompositionCatalog(
         baseURL: Self.baseURL,
-        locale: Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko-KR" : "en-US"
+        locale: Self.locale
     )
     @State private var welcomeCompleted: Bool
     @State private var onboardingCompleted: Bool
@@ -47,15 +52,41 @@ struct DearShotApp: App {
         welcomeCompleted = true
     }
 
+    private func refreshStartupPolicy() async {
+        guard !checkingStartupPolicy else { return }
+        checkingStartupPolicy = true
+        defer { checkingStartupPolicy = false }
+        do {
+            startupPolicy = try await StartupPolicy.fetch(baseURL: Self.baseURL, locale: Self.locale)
+        } catch is CancellationError {
+            return
+        } catch {
+            // Retain any known restriction when the network is unavailable.
+        }
+        if !Task.isCancelled { checkedStartupPolicy = true }
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if account.session != nil || (welcomeCompleted && onboardingCompleted) {
+                if let policy = startupPolicy, policy.maintenance || policy.forceUpdate {
+                    StartupNotice(policy: policy) { Task { await refreshStartupPolicy() } }
+                } else if !checkedStartupPolicy {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Brand.paper.ignoresSafeArea())
+                } else if account.session != nil || (welcomeCompleted && onboardingCompleted) {
                     CameraScreen(model: camera, catalog: catalog, account: account, api: RecommendationAPI(baseURL: Self.baseURL), analytics: analytics)
                 } else if !onboardingCompleted {
                     OnboardingScreen(onContinue: completeOnboarding)
                 } else {
                     WelcomeScreen(account: account, onContinue: completeWelcome)
+                }
+            }
+            .task { await refreshStartupPolicy() }
+            .onChange(of: scenePhase) { previous, phase in
+                if previous == .background && phase == .active {
+                    Task { await refreshStartupPolicy() }
                 }
             }
             .onChange(of: account.session != nil) { _, signedIn in

@@ -7,6 +7,9 @@
 "scene.museum" = "Museum & gallery";
 "scene.greenhouse" = "Greenhouse";
 "scene.unknown" = "Checking the location";
+"scan.object.person" = "Person";
+"scan.object.dog" = "Dog";
+"scan.object.cat" = "Cat";
 "scan.object.table" = "Table";
 "scan.object.chair" = "Chair";
 "scan.object.bench" = "Bench";
@@ -21,3 +24,9 @@
 "scene.flower-greenhouse" = "Flower field & greenhouse";
 "scene.hanok-alley" = "Hanok & traditional alley";
 "scene.stairs-architecture" = "Stairs & architecture";
+
+"startup.maintenance.title" = "Scheduled maintenance";
+"startup.maintenance.body" = "Please try again after maintenance is complete.";
+"startup.update.title" = "Update required";
+"startup.update.body" = "Update DearShot in the App Store to continue.";
+"startup.retry" = "Check again";

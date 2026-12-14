@@ -157,7 +157,7 @@ private struct ScanDetections: View {
                         .strokeBorder(Color(red: 1, green: 0.75, blue: 0.57), lineWidth: 1.25)
                         .frame(width: width, height: height)
                         .overlay(alignment: .topLeading) {
-                            Text(objectText(object.label))
+                            objectText(object.label)
                                 .font(.caption2.weight(.semibold))
                                 .fixedSize()
                                 .padding(.horizontal, 6)
@@ -177,7 +177,7 @@ private struct ScanDetections: View {
                 if showObjects && !hints.objectLabels.isEmpty {
                     HStack(spacing: 6) {
                         ForEach(hints.objectLabels, id: \.self) { term in
-                            Text(String(localized: String.LocalizationValue("scan.object.\(term)")))
+                            objectText(term)
                                 .font(.caption2.weight(.semibold))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 5)
@@ -201,11 +201,14 @@ private struct ScanDetections: View {
         }
     }
 
-    private func objectText(_ value: String) -> LocalizedStringKey {
-        switch value {
-        case "dog": "Dog"
-        case "cat": "Cat"
-        default: "Person"
+    private func objectText(_ label: String) -> Text {
+        let normalized = label.lowercased().replacingOccurrences(of: " ", with: "_")
+        switch normalized {
+        case "person", "dog", "cat", "table", "chair", "bench", "car", "bicycle",
+             "boat", "cup", "book", "umbrella", "drinking_glass", "surfboard":
+            return Text(LocalizedStringKey("scan.object.\(normalized)"))
+        default:
+            return Text(verbatim: label.replacingOccurrences(of: "_", with: " ").capitalized)
         }
     }
 }

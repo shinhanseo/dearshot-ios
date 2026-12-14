@@ -91,9 +91,9 @@
 "scene.museum" = "미술관 · 전시";
 "scene.greenhouse" = "온실";
 "scene.unknown" = "장소 확인 중";
-"Person" = "인물";
-"Dog" = "강아지";
-"Cat" = "고양이";
+"scan.object.person" = "사람";
+"scan.object.dog" = "개";
+"scan.object.cat" = "고양이";
 "scan.object.table" = "테이블";
 "scan.object.chair" = "의자";
 "scan.object.bench" = "벤치";
@@ -136,3 +136,9 @@
 "Your DearShot account and data stored on the server will be deleted." = "DearShot 계정과 서버에 저장된 데이터가 삭제돼요.";
 "Photos saved to this device will stay." = "이 기기에 저장한 사진은 그대로 남아요.";
 "Cancel" = "취소";
+
+"startup.maintenance.title" = "서비스 점검 중";
+"startup.maintenance.body" = "점검이 끝난 뒤 다시 시도해 주세요.";
+"startup.update.title" = "앱 업데이트가 필요해요";
+"startup.update.body" = "App Store에서 DearShot을 업데이트해 주세요.";
+"startup.retry" = "다시 확인";
